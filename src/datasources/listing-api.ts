@@ -14,6 +14,7 @@ export class ListingAPI extends RESTDataSource {
   }
 
   getAmenities(listingId: string): Promise<Amenity[]> {
+    console.log("Making a follow-up call for amenities with ", listingId);
     return this.get<Amenity[]>(`listings/${listingId}/amenities`);
   }
 

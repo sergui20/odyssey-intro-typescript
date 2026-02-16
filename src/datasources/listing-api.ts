@@ -1,7 +1,22 @@
 import { RESTDataSource } from "@apollo/datasource-rest";
 import { Listing, Amenity, CreateListingInput } from "../types";
+import DataLoader from "dataloader";
 
 export class ListingAPI extends RESTDataSource {
+
+  private batchAmenities = new DataLoader(
+    async (listingIds): Promise<Amenity[][]> => {
+      console.log("Making one batched call with ", listingIds);
+      const amenitiesLists = await this.get<Amenity[][]>("amenities/listings", {
+        params: {
+          ids: listingIds.join(","),
+        },
+      });
+
+      console.log(amenitiesLists);
+      return amenitiesLists;
+    }
+  );
   
   baseURL = "https://rt-airlock-services-listing.herokuapp.com/";
   
@@ -14,8 +29,8 @@ export class ListingAPI extends RESTDataSource {
   }
 
   getAmenities(listingId: string): Promise<Amenity[]> {
-    console.log("Making a follow-up call for amenities with ", listingId);
-    return this.get<Amenity[]>(`listings/${listingId}/amenities`);
+    console.log("Passing listing ID to the data loader: ", listingId);
+    return this.batchAmenities.load(listingId);
   }
 
   createListing(listing: CreateListingInput): Promise<Listing> {
